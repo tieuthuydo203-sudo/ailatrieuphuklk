@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai Là Triệu Phú - Kim Loại Kiềm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            /* Tạo dải màu nền sân khấu (Xanh đen - Xanh dương đậm - Đỏ đô tối) */
+            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #2a081c);
+            background-size: 400% 400%;
+            /* Gọi hiệu ứng chuyển động lặp lại vô tận trong 15s */
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Khai báo hiệu ứng chuyển động cho dải màu nền */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-panel {
+            background: rgba(22, 33, 62, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #e94560;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .answer-btn {
+            background: linear-gradient(180deg, #0f3460 0%, #16213e 100%);
+            border: 2px solid #4a90e2;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn:hover {
+            background: linear-gradient(180deg, #1a4b8c 0%, #1c325e 100%);
+            border-color: #f9d342;
+            transform: scale(1.02);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
+            border-color: #fff;
+            animation: pulse-green 1s infinite;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+            border-color: #fff;
+        }
+
+        .answer-btn.selected {
+            background: linear-gradient(180deg, #f1c40f 0%, #f39c12 100%);
+            border-color: #fff;
+            color: black;
+        }
+
+        .lifeline-btn {
+            background: linear-gradient(180deg, #f9d342 0%, #d4ac0d 100%);
+            color: #1a1a2e;
+            transition: all 0.3s;
+        }
+
+        .lifeline-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(249, 211, 66, 0.4);
+        }
+
+        .lifeline-btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .money-item {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .money-item.active {
+            background: linear-gradient(90deg, #f9d342, #f39c12);
+            color: #1a1a2e !important;
+            font-weight: 900;
+            border-radius: 8px;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(249, 211, 66, 0.4);
+            border: 1px solid #fff;
+        }
+
+        .money-item.safe {
+            color: #f9d342;
+            font-weight: 800;
+            background: rgba(249, 211, 66, 0.1);
+            border: 1px solid rgba(249, 211, 66, 0.25);
+            border-radius: 8px;
+        }
+
+        .money-number {
+            width: 28px;
+            text-align: right;
+            display: inline-block;
+        }
+
+        .money-value {
+            flex-grow: 1;
+            text-align: right;
+            letter-spacing: 0.5px;
+        }
+
+        /* Đảm bảo icon đổi màu đen khi đang ở câu hiện tại (active) */
+        .money-item.active i { color: #1a1a2e !important; }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+
+        /* Modal animations */
+        .modal-enter {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Thêm hiệu ứng chữ nhún nhảy theo nhạc (đã chỉnh sửa để giữ dải màu) */
+        @keyframes text-music-sync {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(249, 211, 66, 0.8)); }
+            25% { transform: scale(1.08) rotate(-2deg); filter: drop-shadow(0 0 15px rgba(233, 69, 96, 0.8)); }
+            50% { transform: scale(1.15); filter: drop-shadow(0 0 20px rgba(74, 144, 226, 0.8)); }
+            75% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 15px rgba(46, 204, 113, 0.8)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(249, 211, 66, 0.8)); }
+        }
+
+        .music-playing {
+            animation: text-music-sync 1s infinite alternate ease-in-out;
+        }
+
+        /* Hiệu ứng dải màu gradient chuyển động cho chữ */
+        @keyframes text-gradient-move {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .animated-gradient-text {
+            /* Dải màu: Vàng -> Đỏ -> Tím -> Xanh dương -> Xanh lá -> Vàng */
+            background: linear-gradient(to right, #f9d342, #e74c3c, #9b59b6, #3498db, #2ecc71, #f9d342);
+            background-size: 300% auto;
+            color: #f9d342;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: text-gradient-move 4s linear infinite;
+        }
+
+        /* Hiệu ứng chớp nháy phản quang (neon) cho cột mốc tiền thưởng */
+        @keyframes neon-blink {
+            0% { 
+                box-shadow: 0 0 10px #2ecc71, 0 0 20px #2ecc71; 
+                background: linear-gradient(90deg, #27ae60, #2ecc71);
+                transform: scale(1.1);
+            }
+            50% { 
+                box-shadow: 0 0 30px #fff, 0 0 50px #2ecc71, 0 0 70px #2ecc71; 
+                background: linear-gradient(90deg, #58d68d, #2ecc71);
+                transform: scale(1.15);
+                text-shadow: 0 0 10px #fff, 0 0 20px #fff;
+            }
+            100% { 
+                box-shadow: 0 0 15px #2ecc71, 0 0 30px #2ecc71; 
+                background: linear-gradient(90deg, #27ae60, #2ecc71);
+                transform: scale(1.1);
+            }
+        }
+
+        /* Thêm hiệu ứng mức tiền màu xanh lá phát sáng và nhấp nháy */
+        .money-correct-glow {
+            color: #fff !important;
+            border: 2px solid #fff !important;
+            z-index: 20 !important;
+            position: relative;
+            font-weight: 900 !important;
+            border-radius: 8px;
+            animation: neon-blink 0.4s ease-in-out infinite !important;
+        }
+        .money-correct-glow * { color: #fff !important; text-shadow: inherit; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- AUDIO ELEMENTS (Tùy chọn nếu cô muốn thêm link nhạc thật sau này) -->
+    <audio id="bg-music" loop><source src="" type="audio/mpeg"></audio>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="glass-panel w-full max-w-2xl rounded-2xl p-8 text-center flex flex-col items-center gap-6">
+        <div class="text-6xl mb-4">🏆</div>
+        <!-- Đã thêm class "leading-relaxed py-2" để mở rộng khung chữ, không bị cắt dấu -->
+        <h1 id="game-title" class="text-4xl md:text-5xl font-black mb-2 uppercase tracking-wider transition-transform animated-gradient-text leading-relaxed py-2">Ai Là Triệu Phú</h1>
+        <h2 class="text-xl md:text-2xl font-bold text-white bg-[#e94560] px-6 py-2 rounded-full inline-block">Chủ đề: Kim Loại Kiềm</h2>
+        <p class="text-gray-300 italic mb-4">Hóa học 12 - Thiết kế: Cô Thùy <br><span id="music-hint" class="text-sm text-[#f9d342] animate-pulse">(🎵 Nhạc nền sẽ tự động phát khi em chạm/nhấp vào màn hình nhé)</span></p>
+
+        <div class="w-full max-w-md space-y-4">
+            <input type="text" id="player-name" placeholder="👤 Nhập họ và tên của em..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-gray-500 text-white placeholder-gray-400 focus:outline-none focus:border-[#f9d342] focus:ring-1 focus:ring-[#f9d342] transition-all">
+            <input type="text" id="player-class" placeholder="🏫 Nhập lớp (VD: 12A1)..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-gray-500 text-white placeholder-gray-400 focus:outline-none focus:border-[#f9d342] focus:ring-1 focus:ring-[#f9d342] transition-all">
+            
+            <button onclick="startGame()" class="w-full py-4 mt-6 bg-gradient-to-r from-[#e94560] to-[#c0392b] text-white font-bold text-xl rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all uppercase">
+                🎮 Bắt Đầu Chơi
+            </button>
+            <button onclick="showRules()" class="w-full py-3 mt-2 bg-transparent border-2 border-gray-400 text-gray-300 font-bold text-lg rounded-xl hover:bg-white/10 transition-all uppercase">
+                📋 Luật Chơi
+            </button>
+        </div>
+    </div>
+
+    <!-- PLAY SCREEN -->
+    <div id="play-screen" class="hidden w-full max-w-6xl h-[90vh] flex flex-col md:flex-row gap-6">
+        
+        <!-- Left Area: Game Board -->
+        <div class="flex-1 flex flex-col justify-between glass-panel rounded-2xl p-4 md:p-6 h-full relative">
+            
+            <!-- Header: Player Info & Lifelines -->
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/10 px-4 py-2 rounded-lg">
+                        <i class="fas fa-user text-[#f9d342]"></i> <span id="display-name" class="font-bold ml-1">Học sinh</span>
+                    </div>
+                    <div class="bg-white/10 px-4 py-2 rounded-lg hidden md:block">
+                        <i class="fas fa-school text-[#f9d342]"></i> <span id="display-class" class="font-bold ml-1">Lớp</span>
+                    </div>
+                </div>
+
+                <!-- Lifelines -->
+                <div class="flex gap-2">
+                    <button id="btn-5050" onclick="useLifeline('5050')" class="lifeline-btn w-12 h-12 rounded-full font-bold text-lg flex justify-center items-center shadow-md" title="50:50">
+                        50
+                    </button>
+                    <button id="btn-audience" onclick="useLifeline('audience')" class="lifeline-btn w-12 h-12 rounded-full font-bold text-lg flex justify-center items-center shadow-md" title="Hỏi khán giả">
+                        <i class="fas fa-users"></i>
+                    </button>
+                    <button id="btn-expert" onclick="useLifeline('expert')" class="lifeline-btn w-12 h-12 rounded-full font-bold text-lg flex justify-center items-center shadow-md" title="Hỏi Nhà Giả Kim">
+                        <i class="fas fa-hat-wizard"></i>
+                    </button>
+                    <button id="btn-table" onclick="useLifeline('table')" class="lifeline-btn w-12 h-12 rounded-full font-bold text-lg flex justify-center items-center shadow-md" title="Tra Bảng Tuần Hoàn">
+                        <i class="fas fa-table"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="flex-1 flex flex-col justify-center my-4">
+                <div class="text-center mb-2 text-[#f9d342] font-bold text-xl tracking-widest uppercase">
+                    Câu <span id="q-number">1</span>/15
+                </div>
+                <div class="bg-gradient-to-r from-[#0f3460] via-[#1a4b8c] to-[#0f3460] border-2 border-[#e94560] rounded-2xl p-6 md:p-10 text-center shadow-2xl relative">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-[#e94560] rotate-45"></div>
+                    <h2 id="question-text" class="text-xl md:text-3xl font-bold leading-relaxed z-10 relative">
+                        Đang tải câu hỏi...
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Answers Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button id="ans-A" onclick="selectAnswer('A')" class="answer-btn text-left px-6 py-4 rounded-full text-lg md:text-xl font-semibold shadow-lg group">
+                    <span class="text-[#f9d342] mr-2">A.</span> <span id="text-A">...</span>
+                </button>
+                <button id="ans-B" onclick="selectAnswer('B')" class="answer-btn text-left px-6 py-4 rounded-full text-lg md:text-xl font-semibold shadow-lg group">
+                    <span class="text-[#f9d342] mr-2">B.</span> <span id="text-B">...</span>
+                </button>
+                <button id="ans-C" onclick="selectAnswer('C')" class="answer-btn text-left px-6 py-4 rounded-full text-lg md:text-xl font-semibold shadow-lg group">
+                    <span class="text-[#f9d342] mr-2">C.</span> <span id="text-C">...</span>
+                </button>
+                <button id="ans-D" onclick="selectAnswer('D')" class="answer-btn text-left px-6 py-4 rounded-full text-lg md:text-xl font-semibold shadow-lg group">
+                    <span class="text-[#f9d342] mr-2">D.</span> <span id="text-D">...</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Area: Money Tree (Hidden on mobile, or toggleable) -->
+        <div class="hidden md:flex w-72 glass-panel rounded-2xl p-5 flex-col">
+            <h3 class="text-center text-[#f9d342] font-black text-xl border-b-2 border-[#e94560] pb-3 mb-4 tracking-wider">💰 THANG ĐIỂM</h3>
+            <div id="money-tree" class="flex-1 flex flex-col-reverse justify-center gap-1.5 text-lg">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden glass-panel w-full max-w-2xl rounded-2xl p-8 text-center flex flex-col items-center gap-6">
+        <h2 class="text-3xl md:text-4xl font-black text-[#f9d342] mb-2 uppercase">📊 KẾT QUẢ TỔNG HỢP</h2>
+        
+        <div class="w-full bg-white/5 rounded-xl p-6 text-left space-y-3 border border-white/10">
+            <p class="text-xl">👤 Học sinh: <span id="res-name" class="font-bold text-white"></span></p>
+            <p class="text-xl">🏫 Lớp: <span id="res-class" class="font-bold text-white"></span></p>
+            <hr class="border-gray-600 my-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-black/30 p-4 rounded-lg text-center">
+                    <div class="text-3xl mb-1">📈</div>
+                    <div class="text-sm text-gray-400">Câu đã trả lời</div>
+                    <div id="res-answered" class="text-2xl font-bold">0/15</div>
+                </div>
+                <div class="bg-black/30 p-4 rounded-lg text-center border border-[#f9d342]">
+                    <div class="text-3xl mb-1">💰</div>
+                    <div class="text-sm text-gray-400">Tiền thưởng</div>
+                    <div id="res-money" class="text-2xl font-bold text-[#f9d342]">0 VNĐ</div>
+                </div>
+                <div class="bg-black/30 p-4 rounded-lg text-center">
+                    <div class="text-3xl mb-1">✅</div>
+                    <div class="text-sm text-gray-400">Câu đúng</div>
+                    <div id="res-correct" class="text-2xl font-bold text-green-400">0</div>
+                </div>
+                <div class="bg-black/30 p-4 rounded-lg text-center">
+                    <div class="text-3xl mb-1">🎯</div>
+                    <div class="text-sm text-gray-400">Tỷ lệ chính xác</div>
+                    <div id="res-accuracy" class="text-2xl font-bold text-blue-400">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="res-message" class="text-xl font-bold px-4 py-2 rounded-lg"></div>
+
+        <button onclick="location.reload()" class="w-full py-4 bg-gradient-to-r from-[#2980b9] to-[#2c3e50] text-white font-bold text-xl rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all uppercase">
+            🔄 Chơi Lại Từ Đầu
+        </button>
+    </div>
+
+    <!-- MODALS (Rules, Explanation, Lifeline Results) -->
+    <div id="overlay" class="hidden fixed inset-0 bg-black/80 z-40 backdrop-blur-sm flex items-center justify-center p-4">
+        
+        <!-- Rules Modal -->
+        <div id="modal-rules" class="hidden glass-panel w-full max-w-2xl p-6 md:p-8 rounded-2xl z-50 modal-enter max-h-[90vh] overflow-y-auto">
+            <h2 class="text-3xl font-bold text-[#f9d342] mb-4 text-center">📋 LUẬT CHƠI</h2>
+            <div class="space-y-4 text-gray-200 leading-relaxed">
+                <p>🔹 Trả lời đúng 15 câu hỏi về tính chất kim loại để trở thành triệu phú.</p>
+                <p>🔹 Cột mốc an toàn: <strong>Câu 5 (500,000 VNĐ)</strong> và <strong>Câu 10 (20,000,000 VNĐ)</strong>. Vượt qua mốc nào, bạn chắc chắn nhận được số tiền đó dù trả lời sai ở các câu sau.</p>
+                <p>🔹 4 Quyền trợ giúp (Mỗi quyền dùng 1 lần):</p>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li><strong>50:50:</strong> Loại bỏ 2 phương án sai.</li>
+                    <li><strong>👥 Hỏi khán giả:</strong> Xem tỷ lệ bình chọn ảo của khán giả.</li>
+                    <li><strong>🧙‍♂️ Hỏi Nhà Giả Kim:</strong> Nhận gợi ý chuyên môn từ chuyên gia Hóa học.</li>
+                    <li><strong>📊 Tra Bảng Tuần Hoàn:</strong> Gợi ý về vị trí/nhóm của nguyên tố.</li>
+                </ul>
+                <div class="bg-[#e94560]/20 p-4 rounded-lg border border-[#e94560] mt-4">
+                    <p class="font-bold text-[#f9d342]">💡 MẸO TỪ CÔ THÙY:</p>
+                    <p class="text-sm">Đọc kĩ đề, nhớ lại các tính chất vật lí và hóa học đặc trưng của kim loại. Đừng vội vàng nhé!</p>
+                </div>
+            </div>
+            <button onclick="closeModal('modal-rules')" class="mt-6 w-full py-3 bg-[#e94560] text-white font-bold rounded-xl hover:bg-[#c0392b] transition">ĐÃ HIỂU</button>
+        </div>
+
+        <!-- Explanation / Result Modal -->
+        <div id="modal-explain" class="hidden glass-panel w-full max-w-lg p-6 md:p-8 rounded-2xl z-50 modal-enter text-center">
+            <div id="explain-icon" class="text-6xl mb-4"></div>
+            <h2 id="explain-title" class="text-3xl font-bold mb-4"></h2>
+            <div class="bg-black/40 p-4 rounded-xl border border-white/20 mb-6 text-left">
+                <p id="explain-text" class="text-lg leading-relaxed text-gray-200"></p>
+            </div>
+            <button id="btn-next" onclick="nextQuestion()" class="w-full py-4 bg-[#2ecc71] text-white font-bold text-xl rounded-xl hover:bg-[#27ae60] transition shadow-lg">
+                TIẾP TỤC ➡️
+            </button>
+        </div>
+
+        <!-- Lifeline Audience Modal -->
+        <div id="modal-audience" class="hidden glass-panel w-full max-w-lg p-6 md:p-8 rounded-2xl z-50 modal-enter text-center">
+            <h2 class="text-2xl font-bold text-[#f9d342] mb-6">👥 KHÁN GIẢ BÌNH CHỌN</h2>
+            <div class="flex justify-around items-end h-48 mb-6 border-b border-gray-500 pb-2">
+                <!-- Bars will be generated by JS -->
+                <div class="flex flex-col items-center w-1/4"><div id="bar-A" class="w-12 bg-blue-500 rounded-t-md transition-all duration-1000 h-0"></div><span class="mt-2 font-bold">A (<span id="pct-A">0</span>%)</span></div>
+                <div class="flex flex-col items-center w-1/4"><div id="bar-B" class="w-12 bg-blue-500 rounded-t-md transition-all duration-1000 h-0"></div><span class="mt-2 font-bold">B (<span id="pct-B">0</span>%)</span></div>
+                <div class="flex flex-col items-center w-1/4"><div id="bar-C" class="w-12 bg-blue-500 rounded-t-md transition-all duration-1000 h-0"></div><span class="mt-2 font-bold">C (<span id="pct-C">0</span>%)</span></div>
+                <div class="flex flex-col items-center w-1/4"><div id="bar-D" class="w-12 bg-blue-500 rounded-t-md transition-all duration-1000 h-0"></div><span class="mt-2 font-bold">D (<span id="pct-D">0</span>%)</span></div>
+            </div>
+            <button onclick="closeModal('modal-audience')" class="w-full py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700 transition">CẢM ƠN KHÁN GIẢ</button>
+        </div>
+
+        <!-- Lifeline Text Modal (Expert / Table) -->
+        <div id="modal-text" class="hidden glass-panel w-full max-w-lg p-6 md:p-8 rounded-2xl z-50 modal-enter text-center">
+            <div id="lifeline-icon" class="text-5xl mb-4"></div>
+            <h2 id="lifeline-title" class="text-2xl font-bold text-[#f9d342] mb-4"></h2>
+            <p id="lifeline-msg" class="text-xl text-gray-200 bg-black/30 p-6 rounded-xl italic border border-gray-600"></p>
+            <button onclick="closeModal('modal-text')" class="mt-6 w-full py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700 transition">ĐÓNG</button>
+        </div>
+
+    </div>
+
+    <!-- MAIN SCRIPT -->
+    <script>
+        // --- DỮ LIỆU CÂU HỎI HÓA HỌC 12 - KIM LOẠI ---
+        const questions = [
+            {
+                q: "Các kim loại kiềm thuộc nhóm nào trong Bảng tuần hoàn các nguyên tố hóa học?",
+                options: { A: "Nhóm IA", B: "Nhóm IIA", C: "Nhóm IIIA", D: "Nhóm VIIA" },
+                correct: "A",
+                explain: "Kim loại kiềm bao gồm các nguyên tố: Lithium (Li), Sodium (Na), Potassium (K), Rubidium (Rb), Caesium (Cs), Francium (Fr - phóng xạ) nằm ở nhóm IA trong bảng tuần hoàn."
+            },
+            {
+                q: "Cấu hình electron lớp ngoài cùng của nguyên tử các kim loại kiềm là gì?",
+                options: { A: "ns<sup>2</sup>", B: "ns<sup>1</sup>", C: "ns<sup>2</sup>np<sup>1</sup>", D: "ns<sup>2</sup>np<sup>5</sup>" },
+                correct: "B",
+                explain: "Kim loại kiềm chỉ có 1 electron ở lớp ngoài cùng (ns<sup>1</sup>), do đó chúng rất dễ nhường 1 electron này để đạt cấu hình bền vững của khí hiếm."
+            },
+            {
+                q: "Để bảo quản kim loại kiềm (như Na, K), người ta thường ngâm chúng trong chất nào sau đây?",
+                options: { A: "Nước cất", B: "Dung dịch muối ăn", C: "Dầu hỏa", D: "Cồn (Ethanol)" },
+                correct: "C",
+                explain: "Kim loại kiềm có tính khử rất mạnh, phản ứng mãnh liệt với nước và oxygen trong không khí. Do đó phải ngâm chìm chúng trong dầu hỏa để cách li với môi trường."
+            },
+            {
+                q: "Tính chất vật lí nổi bật của kim loại kiềm là gì?",
+                options: { A: "Rất cứng, không thể cắt", B: "Nhiệt độ nóng chảy rất cao", C: "Rất mềm, có thể cắt bằng dao", D: "Không dẫn điện" },
+                correct: "C",
+                explain: "Kim loại kiềm rất mềm (đặc biệt là Na, K có thể dùng dao cắt dễ dàng), nhẹ và có nhiệt độ nóng chảy thấp do lực liên kết kim loại trong mạng tinh thể yếu."
+            },
+            {
+                q: "Kim loại kiềm có kiểu mạng tinh thể nào sau đây?",
+                options: { A: "Lập phương tâm diện", B: "Lập phương tâm khối", C: "Lục giác chặt khít", D: "Tứ diện" },
+                correct: "B",
+                explain: "Tất cả các kim loại kiềm đều kết tinh theo kiểu mạng lập phương tâm khối. Kiểu mạng này tương đối rỗng, làm cho chúng có khối lượng riêng nhỏ và mềm."
+            },
+            {
+                q: "Khi đốt các hợp chất của kim loại Potassium (K) trên ngọn lửa đèn cồn, ngọn lửa sẽ có màu gì?",
+                options: { A: "Vàng", B: "Đỏ thẫm", C: "Tím", D: "Xanh lục" },
+                correct: "C",
+                explain: "Hợp chất của Potassium (K) khi cháy cho ngọn lửa màu Tím. Trong khi đó, hợp chất của Sodium (Na) cho ngọn lửa màu Vàng. Đây là cách nhận biết ion kim loại kiềm đặc trưng."
+            },
+            {
+                q: "Hiện tượng nào xảy ra khi cho một mẩu nhỏ Sodium (Na) vào chậu nước có pha sẵn vài giọt phenolphthalein?",
+                options: { A: "Na chìm xuống, sủi bọt khí, dung dịch trong suốt", B: "Na nổi, chạy tròn trên mặt nước, sủi bọt khí, dung dịch hóa hồng", C: "Na bốc cháy ngay, có kết tủa trắng", D: "Không có hiện tượng gì" },
+                correct: "B",
+                explain: "Na nhẹ hơn nước nên nổi, phản ứng mãnh liệt tỏa nhiệt làm Na nóng chảy thành giọt tròn chạy trên mặt nước. Khí H<sub>2</sub> thoát ra và tạo dung dịch NaOH có tính base làm phenolphthalein chuyển màu hồng."
+            },
+            {
+                q: "Phương pháp duy nhất dùng để điều chế các kim loại kiềm trong công nghiệp là gì?",
+                options: { A: "Nhiệt luyện", B: "Thủy luyện", C: "Điện phân dung dịch", D: "Điện phân nóng chảy" },
+                correct: "D",
+                explain: "Vì kim loại kiềm có tính khử rất mạnh (ion kim loại kiềm rất khó bị khử), nên phương pháp duy nhất là điện phân nóng chảy muối halide của chúng (Ví dụ: 2NaCl<sub>(nc)</sub> → 2Na + Cl<sub>2</sub>)."
+            },
+            {
+                q: "Kim loại kiềm nào sau đây được sử dụng làm tế bào quang điện?",
+                options: { A: "Lithium (Li)", B: "Sodium (Na)", C: "Caesium (Cs)", D: "Potassium (K)" },
+                correct: "C",
+                explain: "Caesium (Cs) có bán kính nguyên tử lớn nhất và năng lượng ion hóa nhỏ nhất trong nhóm IA, electron ngoài cùng rất dễ bật ra khi có ánh sáng chiếu vào, nên dùng làm tế bào quang điện."
+            },
+            {
+                q: "Đi từ Li đến Cs trong nhóm IA, tính khử của các kim loại biến đổi như thế nào?",
+                options: { A: "Tăng dần", B: "Giảm dần", C: "Không đổi", D: "Tăng rồi giảm" },
+                correct: "A",
+                explain: "Đi từ Li đến Cs, bán kính nguyên tử tăng dần làm cho lực hút của hạt nhân với electron lớp ngoài cùng giảm, dẫn đến khả năng nhường electron (tính khử) tăng dần."
+            },
+            {
+                q: "Hợp kim của hai kim loại kiềm nào có nhiệt độ nóng chảy rất thấp (-11°C), được dùng làm chất trao đổi nhiệt trong lò phản ứng hạt nhân?",
+                options: { A: "Na - K", B: "Li - Na", C: "K - Rb", D: "Rb - Cs" },
+                correct: "A",
+                explain: "Hợp kim Na - K tồn tại ở trạng thái lỏng ở nhiệt độ thường, có khả năng dẫn nhiệt cực tốt nên được dùng làm chất trao đổi nhiệt trong lò phản ứng hạt nhân."
+            },
+            {
+                q: "Hiện tượng nào xảy ra khi cho một mẩu Sodium (Na) vào dung dịch muối Copper(II) sulfate (CuSO<sub>4</sub>)?",
+                options: { A: "Na đẩy Cu ra khỏi dung dịch tạo kết tủa Cu đỏ", B: "Có khí thoát ra và xuất hiện kết tủa màu xanh lam", C: "Dung dịch mất màu xanh, không có khí", D: "Chỉ có khí bay lên, dung dịch vẫn trong suốt" },
+                correct: "B",
+                explain: "Lưu ý cực kỳ quan trọng: Na không đẩy Cu. Na sẽ tác dụng với H<sub>2</sub>O trước (tạo NaOH và khí H<sub>2</sub> bay lên). Sau đó NaOH tác dụng với CuSO<sub>4</sub> sinh ra kết tủa Cu(OH)<sub>2</sub> màu xanh lam."
+            },
+            {
+                q: "So với các nguyên tố khác trong cùng một chu kì, kim loại kiềm có đặc điểm gì về năng lượng ion hóa thứ nhất (I<sub>1</sub>)?",
+                options: { A: "Lớn nhất", B: "Nhỏ nhất", C: "Bằng với nguyên tố Halogen", D: "Bằng với khí hiếm" },
+                correct: "B",
+                explain: "Trong cùng 1 chu kì, kim loại kiềm (đầu chu kì) có bán kính lớn nhất, electron ngoài cùng nằm xa hạt nhân nhất nên năng lượng cần thiết để bứt electron đó (I<sub>1</sub>) là nhỏ nhất."
+            },
+            {
+                q: "Phát biểu nào sau đây là SAI khi nói về kim loại kiềm?",
+                options: { A: "Mức oxi hóa duy nhất trong hợp chất là +1", B: "Đều có tính khử rất mạnh", C: "Khối lượng riêng lớn hơn nước", D: "Tác dụng mạnh với phi kim (O<sub>2</sub>, Cl<sub>2</sub>...)" },
+                correct: "C",
+                explain: "Phát biểu C sai. Kim loại kiềm nổi tiếng là những kim loại nhẹ. Li, Na và K đều có khối lượng riêng nhỏ hơn nước (chúng nổi trên mặt nước)."
+            },
+            {
+                q: "Khi đốt cháy hoàn toàn kim loại Sodium (Na) trong khí Oxygen (O<sub>2</sub>) khô, dư thì sản phẩm chủ yếu thu được là chất nào?",
+                options: { A: "Na<sub>2</sub>O", B: "Na<sub>2</sub>O<sub>2</sub>", C: "NaOH", D: "NaO<sub>2</sub>" },
+                correct: "B",
+                explain: "Ở nhiệt độ thường, Na phản ứng với O<sub>2</sub> tạo oxide bình thường (Na<sub>2</sub>O). Nhưng khi đốt cháy trong O<sub>2</sub>, sản phẩm chủ yếu là Sodium peroxide (Na<sub>2</sub>O<sub>2</sub>) - một hợp chất chứa liên kết -O-O- rất thú vị."
+            }
+        ];
+
+        const moneyTree = [
+            "20,000", "50,000", "100,000", "200,000", "500,000", 
+            "1,000,000", "2,000,000", "5,000,000", "10,000,000", "20,000,000", 
+            "50,000,000", "100,000,000", "200,000,000", "500,000,000", "1,000,000,000"
+        ];
+        
+        const safeMilestones = [4, 9]; // Câu 5 và Câu 10 (index 4 và 9)
+
+        // --- TRẠNG THÁI TRÒ CHƠI ---
+        let state = {
+            currentQ: 0,
+            playerName: "",
+            playerClass: "",
+            lifelines: { '5050': true, 'audience': true, 'expert': true, 'table': true },
+            selectedAnswer: null,
+            isLocked: false,
+            correctCount: 0
+        };
+
+        // --- KHỞI TẠO ÂM THANH TRÒ CHƠI ---
+        const soundBg = new Audio('nhac_nen_gameshow_ai_la_trieu_phu.mp3');
+        soundBg.loop = true; // Lặp lại nhạc nền liên tục ở màn hình chờ
+        const soundCorrect = new Audio('Am_thanh_tra_loi_dung_ai_la_trieu_phu.mp3');
+        const soundWrong = new Audio('Am_thanh_tra_loi_sai_ai_la_trieu_phu.mp3');
+        const soundWin = new Audio('nhac_tra_loi_dung_gameshow_ai_la_trieu_phu.mp3');
+
+        function playBgMusic() {
+            soundBg.play().then(() => {
+                document.getElementById('game-title').classList.add('music-playing');
+                const hint = document.getElementById('music-hint');
+                if(hint) hint.innerText = "(🎵 Đang phát nhạc nền trường quay...)";
+            }).catch(e => console.log("Trình duyệt chặn âm thanh, chờ tương tác:", e));
+        }
+
+        function stopAllSounds() {
+            soundBg.pause(); soundBg.currentTime = 0;
+            soundCorrect.pause(); soundCorrect.currentTime = 0;
+            soundWrong.pause(); soundWrong.currentTime = 0;
+            soundWin.pause(); soundWin.currentTime = 0;
+            
+            const titleEl = document.getElementById('game-title');
+            if(titleEl) titleEl.classList.remove('music-playing');
+        }
+
+        function initAudioOnFirstInteraction() {
+            playBgMusic();
+            // Gỡ bỏ sự kiện lắng nghe sau khi nhạc đã phát để tối ưu hiệu suất
+            document.body.removeEventListener('click', initAudioOnFirstInteraction);
+            document.body.removeEventListener('keydown', initAudioOnFirstInteraction);
+        }
+
+        // --- KHỞI TẠO GIAO DIỆN ---
+        function initUI() {
+            const treeContainer = document.getElementById('money-tree');
+            treeContainer.innerHTML = '';
+            for (let i = moneyTree.length - 1; i >= 0; i--) {
+                const div = document.createElement('div');
+                div.id = `money-${i}`;
+                // Mốc an toàn: Câu 5, 10, và 15 (index 4, 9, 14)
+                const isSafe = safeMilestones.includes(i) || i === 14; 
+                div.className = `money-item px-4 py-1.5 flex items-center ${isSafe ? 'safe' : 'text-gray-300'}`;
+                
+                // Thêm icon viên kim cương cho mốc an toàn, dấu chấm nhỏ cho mốc thường
+                const icon = isSafe 
+                    ? '<i class="fas fa-gem text-[#f9d342] text-xs mx-3"></i>' 
+                    : '<i class="fas fa-circle text-[6px] text-gray-500 mx-3"></i>';
+                    
+                div.innerHTML = `<span class="money-number">${i + 1}</span> ${icon} <span class="money-value">${moneyTree[i]}</span>`;
+                treeContainer.appendChild(div);
+            }
+        }
+
+        function showRules() {
+            document.getElementById('overlay').classList.remove('hidden');
+            document.getElementById('modal-rules').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            let hasOtherModal = false;
+            ['modal-rules', 'modal-explain', 'modal-audience', 'modal-text'].forEach(modal => {
+                if(!document.getElementById(modal).classList.contains('hidden')) hasOtherModal = true;
+            });
+            if(!hasOtherModal) document.getElementById('overlay').classList.add('hidden');
+        }
+
+        // --- LOGIC TRÒ CHƠI ---
+        function startGame() {
+            const name = document.getElementById('player-name').value.trim();
+            const pClass = document.getElementById('player-class').value.trim();
+            
+            if (!name) {
+                alert("Cô Thùy nhắc: Em nhớ nhập Họ và Tên trước khi chơi nhé!");
+                return;
+            }
+
+            // Ngắt toàn bộ âm thanh (bao gồm nhạc nền) khi bắt đầu vào game
+            stopAllSounds();
+
+            state.playerName = name;
+            state.playerClass = pClass || "Chưa nhập";
+            
+            document.getElementById('display-name').innerText = state.playerName;
+            document.getElementById('display-class').innerText = state.playerClass;
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('play-screen').classList.remove('hidden');
+            document.getElementById('play-screen').classList.add('flex');
+            
+            initUI();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            state.isLocked = false;
+            state.selectedAnswer = null;
+            const q = questions[state.currentQ];
+
+            // Reset UI
+            document.getElementById('q-number').innerText = state.currentQ + 1;
+            // Sửa innerText thành innerHTML để hiển thị đúng thẻ <sup> và <sub>
+            document.getElementById('question-text').innerHTML = q.q;
+            
+            ['A', 'B', 'C', 'D'].forEach(opt => {
+                const btn = document.getElementById(`ans-${opt}`);
+                btn.className = "answer-btn text-left px-6 py-4 rounded-full text-lg md:text-xl font-semibold shadow-lg group block w-full";
+                btn.disabled = false;
+                btn.style.opacity = "1";
+                // Sửa innerText thành innerHTML để hiển thị đúng thẻ <sup> và <sub>
+                document.getElementById(`text-${opt}`).innerHTML = q.options[opt];
+            });
+
+            // Update Money Tree
+            document.querySelectorAll('.money-item').forEach(el => {
+                el.classList.remove('active');
+                el.classList.remove('money-correct-glow'); // Xóa hiệu ứng xanh lá của câu trước để chuẩn bị cho câu mới
+            });
+            const activeMoney = document.getElementById(`money-${state.currentQ}`);
+            if(activeMoney) activeMoney.classList.add('active');
+        }
+
+        function selectAnswer(opt) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            state.selectedAnswer = opt;
+
+            const btn = document.getElementById(`ans-${opt}`);
+            btn.classList.add('selected');
+
+            // Giả lập âm thanh/hồi hộp chờ 1.5 giây
+            setTimeout(() => {
+                checkAnswer();
+            }, 1500);
+        }
+
+        function checkAnswer() {
+            const q = questions[state.currentQ];
+            const isCorrect = (state.selectedAnswer === q.correct);
+            const selectedBtn = document.getElementById(`ans-${state.selectedAnswer}`);
+            const correctBtn = document.getElementById(`ans-${q.correct}`);
+
+            // Dừng các âm thanh cũ trước khi phát âm thanh mới
+            stopAllSounds();
+
+            if (isCorrect) {
+                selectedBtn.classList.remove('selected');
+                selectedBtn.classList.add('correct');
+                state.correctCount++;
+                
+                // --- THÊM HIỆU ỨNG TIỀN SÁNG XANH LÁ ---
+                const currentMoneyEl = document.getElementById(`money-${state.currentQ}`);
+                if(currentMoneyEl) {
+                    currentMoneyEl.classList.remove('active');
+                    currentMoneyEl.classList.add('money-correct-glow');
+                }
+
+                // Phát âm thanh đúng (phân biệt câu 15 và các câu còn lại)
+                if (state.currentQ === 14) {
+                    soundWin.play().catch(e => console.log("Trình duyệt chặn autoplay:", e));
+                } else {
+                    soundCorrect.play().catch(e => console.log("Trình duyệt chặn autoplay:", e));
+                }
+
+                showExplain(true, q.explain);
+            } else {
+                selectedBtn.classList.remove('selected');
+                selectedBtn.classList.add('wrong');
+                correctBtn.classList.add('correct'); // Highlight câu đúng
+                
+                // Phát âm thanh sai
+                soundWrong.play().catch(e => console.log("Trình duyệt chặn autoplay:", e));
+
+                showExplain(false, q.explain);
+            }
+        }
+
+        function showExplain(isCorrect, text) {
+            setTimeout(() => {
+                document.getElementById('overlay').classList.remove('hidden');
+                document.getElementById('modal-explain').classList.remove('hidden');
+                
+                const title = document.getElementById('explain-title');
+                const icon = document.getElementById('explain-icon');
+                
+                if (isCorrect) {
+                    title.innerText = "CHÍNH XÁC!";
+                    title.className = "text-3xl font-bold mb-4 text-[#2ecc71]";
+                    icon.innerText = "🎉";
+                    document.getElementById('btn-next').innerText = state.currentQ === 14 ? "XEM KẾT QUẢ 🏆" : "TIẾP TỤC ➡️";
+                } else {
+                    title.innerText = "RẤT TIẾC! ĐÁP ÁN SAI";
+                    title.className = "text-3xl font-bold mb-4 text-[#e74c3c]";
+                    icon.innerText = "😔";
+                    document.getElementById('btn-next').innerText = "XEM KẾT QUẢ TỔNG HỢP";
+                    document.getElementById('btn-next').className = "w-full py-4 bg-[#e74c3c] text-white font-bold text-xl rounded-xl hover:bg-[#c0392b] transition shadow-lg";
+                }
+                
+                document.getElementById('explain-text').innerHTML = `<strong>Giải thích từ Cô Thùy:</strong> <br><br>${text}`;
+            }, 1000); // Đợi 1s sau khi chớp màu
+        }
+
+        function nextQuestion() {
+            closeModal('modal-explain');
+            const q = questions[state.currentQ];
+            const isCorrect = (state.selectedAnswer === q.correct);
+
+            if (isCorrect) {
+                if (state.currentQ < 14) {
+                    state.currentQ++;
+                    loadQuestion();
+                } else {
+                    finishGame(true);
+                }
+            } else {
+                finishGame(false);
+            }
+        }
+
+        function finishGame(isWinner) {
+            document.getElementById('play-screen').classList.add('hidden');
+            document.getElementById('play-screen').classList.remove('flex');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('res-name').innerText = state.playerName;
+            document.getElementById('res-class').innerText = state.playerClass;
+            document.getElementById('res-answered').innerText = `${state.currentQ + (isWinner ? 1 : 1)}/15`;
+            document.getElementById('res-correct').innerText = state.correctCount;
+            document.getElementById('res-accuracy').innerText = Math.round((state.correctCount / 15) * 100) + "%";
+
+            // Tính tiền an toàn
+            let moneyStr = "0 VNĐ";
+            let msg = "";
+            let msgClass = "";
+
+            if (isWinner) {
+                moneyStr = "1,000,000,000 VNĐ";
+                msg = "🏆 XUẤT SẮC! BẠN LÀ TRIỆU PHÚ HÓA HỌC! 🏆";
+                msgClass = "bg-green-500/20 text-green-400 border border-green-500";
+            } else {
+                // Thua
+                let guaranteedMoney = "0";
+                if (state.currentQ >= 10) guaranteedMoney = moneyTree[9]; // Qua câu 10
+                else if (state.currentQ >= 5) guaranteedMoney = moneyTree[4]; // Qua câu 5
+                
+                moneyStr = guaranteedMoney + " VNĐ";
+                msg = "Rất tiếc! Hãy ôn tập kĩ lý thuyết kim loại và thử lại nhé!";
+                msgClass = "bg-red-500/20 text-red-400 border border-red-500";
+            }
+
+            document.getElementById('res-money').innerText = moneyStr;
+            const resMsg = document.getElementById('res-message');
+            resMsg.innerText = msg;
+            resMsg.className = `text-xl font-bold px-4 py-3 rounded-lg mt-4 w-full ${msgClass}`;
+        }
+
+        // --- QUYỀN TRỢ GIÚP ---
+        function useLifeline(type) {
+            if (state.isLocked || !state.lifelines[type]) return;
+            
+            const btn = document.getElementById(`btn-${type}`);
+            btn.disabled = true;
+            state.lifelines[type] = false;
+            
+            const q = questions[state.currentQ];
+            const correct = q.correct;
+            const options = ['A', 'B', 'C', 'D'];
+
+            if (type === '5050') {
+                let hiddenCount = 0;
+                options.sort(() => Math.random() - 0.5); // Shuffle
+                for (let opt of options) {
+                    if (opt !== correct && hiddenCount < 2) {
+                        const ansBtn = document.getElementById(`ans-${opt}`);
+                        ansBtn.style.opacity = "0";
+                        ansBtn.disabled = true;
+                        hiddenCount++;
+                    }
+                }
+            } 
+            else if (type === 'audience') {
+                document.getElementById('overlay').classList.remove('hidden');
+                document.getElementById('modal-audience').classList.remove('hidden');
+                
+                // Giả lập tỉ lệ (Đáp án đúng luôn cao nhất)
+                let remaining = 100;
+                let pcts = { A:0, B:0, C:0, D:0 };
+                
+                pcts[correct] = Math.floor(Math.random() * 20) + 50; // 50% - 70%
+                remaining -= pcts[correct];
+                
+                let wrongs = options.filter(o => o !== correct);
+                pcts[wrongs[0]] = Math.floor(Math.random() * remaining);
+                remaining -= pcts[wrongs[0]];
+                pcts[wrongs[1]] = Math.floor(Math.random() * remaining);
+                remaining -= pcts[wrongs[1]];
+                pcts[wrongs[2]] = remaining;
+
+                // Animation thanh biểu đồ
+                options.forEach(opt => {
+                    document.getElementById(`pct-${opt}`).innerText = pcts[opt];
+                    setTimeout(() => {
+                        document.getElementById(`bar-${opt}`).style.height = (pcts[opt] * 1.5) + "px";
+                    }, 100);
+                });
+            }
+            else if (type === 'expert') {
+                document.getElementById('overlay').classList.remove('hidden');
+                const modal = document.getElementById('modal-text');
+                modal.classList.remove('hidden');
+                document.getElementById('lifeline-icon').innerText = "🧙‍♂️";
+                document.getElementById('lifeline-title').innerText = "LỜI KHUYÊN TỪ CHUYÊN GIA";
+                
+                let advice = "";
+                if(state.currentQ < 5) advice = `Câu này khá cơ bản. Tôi tin chắc đáp án đúng là phương án ${correct}.`;
+                else if (state.currentQ < 10) advice = `Dựa vào tính chất hóa học, em nên phân tích kĩ. Theo tôi, ${correct} là phương án hợp lý nhất.`;
+                else advice = `Một câu hỏi khó! Tôi thiên về đáp án ${correct}, nhưng hãy kết hợp với kiến thức em đã học từ cô Thùy nhé.`;
+                
+                document.getElementById('lifeline-msg').innerText = `"${advice}"`;
+            }
+            else if (type === 'table') {
+                document.getElementById('overlay').classList.remove('hidden');
+                const modal = document.getElementById('modal-text');
+                modal.classList.remove('hidden');
+                document.getElementById('lifeline-icon').innerText = "📊";
+                document.getElementById('lifeline-title').innerText = "THÔNG TIN BẢNG TUẦN HOÀN";
+                
+                // Gợi ý vui liên quan đến đáp án
+                let tip = `Gợi ý: Nguyên tố quan trọng trong câu này thuộc chu kì/nhóm đặc biệt liên quan đến phương án ${correct}. Hãy nhớ lại các phân nhóm IA, IIA hoặc kim loại chuyển tiếp!`;
+                document.getElementById('lifeline-msg').innerText = tip;
+            }
+        }
+
+        // Initialize background animation/styling on load
+        window.onload = () => {
+            initUI();
+            
+            // Cố gắng tự động phát nhạc ngay khi load trang
+            let playPromise = soundBg.play();
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {
+                    // Nếu trình duyệt cho phép autoplay
+                    document.getElementById('game-title').classList.add('music-playing');
+                    const hint = document.getElementById('music-hint');
+                    if(hint) hint.innerText = "(🎵 Đang phát nhạc nền trường quay...)";
+                }).catch(error => {
+                    // Trình duyệt chặn autoplay (rất phổ biến), đợi học sinh tương tác (click/gõ) lần đầu tiên
+                    document.body.addEventListener('click', initAudioOnFirstInteraction);
+                    document.body.addEventListener('keydown', initAudioOnFirstInteraction);
+                });
+            }
+        };
+
+    </script>
+</body>
+</html>
